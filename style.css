@@ -1,0 +1,454 @@
+/* Lite Summary 悬浮窗样式 */
+#ls-window {
+    position: fixed;
+    right: 20px;
+    bottom: 60px;
+    width: 300px;
+    background: rgba(20, 22, 30, 0.95);
+    border: 1px solid #444;
+    border-radius: 10px;
+    z-index: 9999;
+    font-size: 13px;
+    color: #ddd;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    display: none;
+    overflow: hidden;
+    /* [布局修复] flex纵向：标题固定顶部，内容单独滚动 */
+    flex-direction: column;
+    max-height: 85vh;
+}
+
+#ls-window.ls-open { display: flex; }
+
+#ls-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #2a2d3a;
+    cursor: move;
+    user-select: none;
+    flex-shrink: 0; /* 固定顶部不滚动走 */
+}
+
+#ls-header .ls-title { font-weight: bold; }
+
+#ls-close { cursor: pointer; color: #888; }
+#ls-close:hover { color: #f66; }
+
+#ls-body {
+    padding: 10px 12px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+#ls-info, #ls-body > .ls-btn, #ls-settings, #ls-archives-title {
+    flex-shrink: 0; /* 固定元素不压缩，只有存档列表弹性伸缩 */
+}
+
+#ls-progress-bar {
+    height: 8px;
+    background: #333;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 6px 0;
+    flex-shrink: 0; /* [修复] flex容器里不被压缩（否则高度被压成0） */
+}
+
+#ls-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #4caf50;
+    transition: width 0.3s;
+}
+
+#ls-progress-fill.ls-warn { background: #ff9800; }
+#ls-progress-fill.ls-alert { background: #f44336; animation: ls-pulse 1s infinite; }
+
+@keyframes ls-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+.ls-btn {
+    display: inline-block;
+    padding: 6px 12px;
+    margin: 4px 4px 4px 0;
+    border: none;
+    border-radius: 6px;
+    background: #4c6ef5;
+    color: white;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.ls-btn:hover { background: #3b5bdb; }
+.ls-btn.ls-primary { background: #f59f00; font-weight: bold; }
+.ls-btn.ls-primary:hover { background: #d9820b; }
+.ls-btn.ls-danger { background: #e03131; }
+.ls-btn.ls-danger:hover { background: #c92a2a; }
+
+#ls-settings {
+    margin-top: 8px;
+    border-top: 1px solid #444;
+    padding-top: 8px;
+    display: none;
+}
+
+#ls-settings.ls-open { display: block; }
+
+#ls-settings label {
+    display: block;
+    margin: 6px 0 2px;
+    font-size: 12px;
+    color: #aaa;
+}
+
+#ls-settings input, #ls-settings textarea {
+    width: 100%;
+    background: #1e1e2a;
+    border: 1px solid #444;
+    border-radius: 4px;
+    color: #ddd;
+    padding: 4px 6px;
+    box-sizing: border-box;
+    font-size: 12px;
+}
+
+#ls-archives { margin-top: 8px; max-height: none; overflow-y: visible; flex: 1; }
+
+.ls-archive-item {
+    background: #232536;
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    word-break: break-all;
+}
+
+.ls-archive-item .ls-archive-actions { margin-top: 4px; }
+
+.ls-archive-item .ls-archive-actions span {
+    cursor: pointer;
+    margin-right: 8px;
+    font-size: 11px;
+    color: #7aa2f7;
+}
+.ls-archive-item .ls-archive-actions span:hover { text-decoration: underline; }
+
+/* 右下角独立分支按钮 (与左侧编辑功能区分) */
+.ls-archive-item .ls-archive-actions span.ls-branch-cta {
+    cursor: pointer;
+    font-size: 11px;
+    color: #fff !important;
+    background: #4c6ef5;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-right: 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.ls-archive-item .ls-archive-actions span.ls-branch-cta:hover { background: #3b5bdb; color: #fff !important; text-decoration: none; }
+
+/* 编辑/Roll/删除 作为一组集中在左，避免被 space-between 均分 */
+.ls-archive-item .ls-archive-actions .ls-op-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 0;
+}
+.ls-archive-item .ls-archive-actions .ls-op-group span { margin-right: 0; }
+
+/* 悬浮按钮 */
+#ls-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 60px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #4c6ef5;
+    color: white;
+    font-size: 20px;
+    border: none;
+    cursor: pointer;
+    z-index: 9998;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+#ls-fab .ls-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #f59f00;
+    color: white;
+    border-radius: 50%;
+    font-size: 11px;
+    min-width: 18px;
+    height: 18px;
+    line-height: 18px;
+    text-align: center;
+    padding: 0 3px;
+}
+
+#ls-fab .ls-badge.ls-over { background: #f44336; animation: ls-pulse 1s infinite; }
+
+/* 响应式：手机端适配（用 vh 定位，避免 html transform 破坏 fixed 包含块） */
+@media (max-width: 768px) {
+    
+    #ls-window {
+        width: 85vw;
+        max-width: 320px;
+        right: 8px;
+        top: 70px;      /* 顶部显示，避开手机顶栏 */
+        bottom: auto;
+        left: auto;
+        font-size: 14px;
+        max-height: 65vh;
+        overflow-y: auto;
+    }
+    #ls-fab {
+        width: 44px;
+        height: 44px;
+        right: 12px;
+        top: calc(100vh - 150px);  /* 视口底部上方（含vh回退） */
+        top: calc(100dvh - 150px); /* dvh 适配手机浏览器地址栏 */
+        bottom: auto;
+        left: auto;
+        font-size: 18px;
+    }
+}
+
+/* 存档点展开样式 */
+.ls-archive-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: bold; margin-bottom: 2px; cursor: pointer; }
+.ls-archive-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ls-expand-hint { font-size: 11px; color: #7aa2f7; cursor: pointer; }
+.ls-archive-text { cursor: pointer; white-space: pre-wrap; word-break: break-all; }
+.ls-archive-text.ls-expanded { background: rgba(122,162,247,0.1); border-radius: 4px; padding: 4px; }
+
+/* 拖拽调整大小 */
+#ls-window { min-width: 220px; min-height: 160px; }
+#ls-body { overflow-y: auto; max-height: 70vh; }
+#ls-resize-handle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+    background: linear-gradient(135deg, transparent 50%, rgba(122,162,247,0.6) 50%, rgba(122,162,247,0.6) 60%, transparent 60%);
+    border-bottom-right-radius: 10px;
+}
+#ls-resize-handle:hover { background-color: rgba(122,162,247,0.3); }
+
+/* 两步确认状态 */
+.ls-archive-actions span.ls-confirm { color: #f59f00; font-weight: bold; }
+
+/* 楼层范围 + 编辑区 */
+.ls-range { color: #7aa2f7; font-size: 11px; }
+.ls-edit-area {
+    width: 100%;
+    background: #1e1e2a;
+    border: 1px solid #4c6ef5;
+    border-radius: 6px;
+    color: #ddd;
+    padding: 6px;
+    box-sizing: border-box;
+    font-size: 12px;
+    resize: vertical;
+    white-space: pre-wrap;
+}
+
+/* 模型下拉框 */
+#ls-model {
+    width: 100%;
+    background: #1e1e2a;
+    border: 1px solid #444;
+    border-radius: 4px;
+    color: #ddd;
+    padding: 4px 6px;
+    font-size: 12px;
+}
+.ls-fetch { font-size: 11px; padding: 2px 6px; margin: 0; }
+
+/* ===== 大总结窗口 ===== */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 大总结窗口手机端适配（放末尾确保覆盖） */
+@media (max-width: 768px) {
+    
+}
+
+/* 大总结窗口调整大小手柄 */
+
+
+
+
+
+/* ===== 大总结块（整合进存档列表） ===== */
+.ls-grand-block {
+    border: 1px solid #7048e8;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+.ls-grand-head {
+    padding: 8px 10px;
+    background: rgba(112, 72, 232, 0.15);
+    cursor: pointer;
+    font-weight: bold;
+    color: #b197fc;
+    user-select: none;
+}
+.ls-grand-head:hover { background: rgba(112, 72, 232, 0.25); }
+.ls-grand-inner { padding: 8px 10px; }
+.ls-grand-text {
+    color: #c8c8f0;
+    font-size: 12px;
+    word-break: break-all;
+    cursor: pointer;
+    white-space: pre-wrap;
+    max-height: 200px;
+    overflow-y: auto;
+}
+.ls-grand-text:hover { color: #e0d9ff; }
+.ls-grand-children-title { user-select: none; }
+.ls-grand-children .ls-archive-item { margin-bottom: 4px; }
+
+/* 统计行 */
+#ls-stats { flex-shrink: 0; }
+#ls-stats b { font-weight: bold; }
+
+/* 小号按钮（设置） */
+.ls-btn.ls-small { padding: 6px 10px; font-size: 13px; width: auto; flex-shrink: 0; }
+.ls-btn.ls-confirm { background: #f59f00 !important; font-weight: bold; }
+
+
+/* ===== 模态编辑窗口（强制单编辑：遮罩 + 保存/取消） ===== */
+.ls-modal-mask { animation: lsMaskIn .15s ease; }
+.ls-modal-box { animation: lsBoxIn .18s ease; }
+@keyframes lsMaskIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lsBoxIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.ls-modal-text::-webkit-scrollbar { width: 8px; }
+.ls-modal-text::-webkit-scrollbar-thumb { background: #313244; border-radius: 4px; }
+
+/* ===== 2026-09-29 主界面与设置面板重排 ===== */
+:root {
+    --ls-bg: #151722;
+    --ls-surface: #1d2030;
+    --ls-surface-2: #23263a;
+    --ls-border: #34384f;
+    --ls-text: #e6e8f4;
+    --ls-muted: #9ca3bd;
+    --ls-accent: #6c8cff;
+    --ls-accent-2: #8b6cff;
+}
+
+#ls-window {
+    width: min(390px, calc(100vw - 24px));
+    max-width: 420px;
+    max-height: min(86vh, 780px);
+    min-width: 260px;
+    min-height: 220px;
+    border-color: var(--ls-border);
+    border-radius: 14px;
+    background: var(--ls-bg);
+    color: var(--ls-text);
+    box-shadow: 0 18px 50px rgba(0,0,0,.55);
+}
+
+#ls-header {
+    min-height: 44px;
+    padding: 8px 10px 8px 13px;
+    background: linear-gradient(180deg, #252940, #202334);
+    border-bottom: 1px solid var(--ls-border);
+}
+
+.ls-header-actions { display: flex; align-items: center; gap: 6px; }
+.ls-icon-btn {
+    width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid transparent; border-radius: 8px; background: transparent; color: #c9cde0;
+    cursor: pointer; font-size: 15px; line-height: 1; padding: 0;
+}
+.ls-icon-btn:hover { background: rgba(255,255,255,.08); border-color: var(--ls-border); }
+#ls-close { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 15px; }
+#ls-close:hover { background: rgba(244,67,54,.14); color: #ff7b72; }
+
+#ls-body { padding: 10px; gap: 9px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; }
+#ls-info { order: 1; }
+#ls-progress-bar { order: 2; }
+#ls-action-row { order: 3; }
+#ls-save-hint { order: 4; }
+#ls-grand-btn { order: 5; }
+#ls-grand-remind { order: 6; }
+#ls-stats { order: 7; }
+#ls-archives-title { order: 8; }
+#ls-archives { order: 9; }
+.ls-card { border: 1px solid var(--ls-border); border-radius: 11px; background: var(--ls-surface); padding: 10px; }
+.ls-status-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ls-muted); }
+.ls-status-value { color: var(--ls-accent); font-size: 20px; margin: 0 3px; }
+.ls-status-threshold b { color: #f3b64d; }
+#ls-progress-bar { height: 7px; margin: 8px 0; background: #11131d; }
+.ls-metrics { display: flex; justify-content: space-between; gap: 10px; color: var(--ls-muted); font-size: 11px; }
+.ls-metrics b { color: #cbd2ff; }
+
+.ls-actions-card { display: flex; flex-direction: column; gap: 7px; }
+#ls-action-row { display: flex; width: 100%; }
+#ls-save-btn { flex: 1; width: 100%; min-height: 44px; margin: 0; border-radius: 9px; font-size: 14px; background: linear-gradient(180deg, #f3a712, #d98400); box-shadow: 0 5px 14px rgba(217,132,0,.2); }
+#ls-save-btn:hover { background: linear-gradient(180deg, #ffb52b, #e18a00); }
+#ls-grand-btn { width: 100%; min-height: 39px; margin: 0; border-radius: 9px; font-size: 13px; background: #5d4ac8; border: 1px solid #7967e8; }
+#ls-grand-btn:hover { background: #6c57dd; }
+#ls-save-hint { font-size: 11px; color: #858da8; line-height: 1.45; }
+#ls-grand-remind { display: none; margin: 0; padding: 7px 9px; border-radius: 7px; color: #ffc46b; background: rgba(255,152,0,.10); font-size: 11px; }
+
+#ls-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; color: var(--ls-muted); font-size: 11px; }
+.ls-stat-item { display: flex; flex-direction: column; gap: 2px; padding: 7px 8px; border: 1px solid var(--ls-border); border-radius: 8px; background: rgba(255,255,255,.025); }
+.ls-stat-item b { color: #dfe3ff; font-size: 14px; }
+#ls-archives-title { display: flex; justify-content: space-between; align-items: center; margin: 2px 1px 0; font-size: 12px; color: var(--ls-muted); }
+#ls-archives { margin-top: 0; }
+
+#ls-settings { position: absolute; inset: 44px 0 0 0; z-index: 30; display: none; flex-direction: column; margin: 0; padding: 0 12px 78px; border: 0; border-radius: 0 0 13px 13px; background: var(--ls-bg); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+#ls-settings.ls-open { display: flex; }
+#ls-settings::before { content: "⚙️ 设置"; display: flex; align-items: center; min-height: 43px; margin: 0 -12px; padding: 0 12px; border-bottom: 1px solid var(--ls-border); background: #202334; color: var(--ls-text); font-weight: 700; font-size: 13px; position: sticky; top: 0; z-index: 3; }
+#ls-settings > div:first-child { padding: 10px 0 2px; color: var(--ls-muted); font-size: 12px; }
+#ls-settings > div:first-child::before { content: none; }
+#ls-settings label { margin: 9px 0 3px; }
+#ls-settings input, #ls-settings textarea, #ls-settings select { width: 100%; border-color: #3b4058; border-radius: 7px; background: #171a27; color: var(--ls-text); font-size: 13px; }
+#ls-settings > div, #ls-settings > label, #ls-settings > input, #ls-settings > select, #ls-settings > textarea, #ls-settings > button { flex-shrink: 0; }
+#ls-settings textarea { flex: none; min-height: 110px; resize: vertical; line-height: 1.45; }
+#ls-grand-prompt { min-height: 160px !important; }
+
+#ls-settings button { border-radius: 8px; }
+#ls-settings > .ls-btn, #ls-settings > button { margin-top: 8px; }
+#ls-save-settings { position: sticky; bottom: 10px; z-index: 2; width: 100%; margin-top: 10px; box-shadow: 0 -8px 20px rgba(18,20,30,.92); }
+
+@media (max-width: 768px) {
+    #ls-window { width: auto; max-width: none; height: min(86dvh, 780px); max-height: none; left: 6px; right: 6px; top: max(8px, 4dvh); bottom: auto; transform: none; border-radius: 14px; }
+    #ls-body { padding: 8px; gap: 8px; }
+    #ls-settings { inset: 44px 0 0 0; border-radius: 0 0 14px 14px; }
+    .ls-icon-btn { width: 36px; height: 36px; }
+    #ls-close { width: 36px; height: 36px; }
+    #ls-resize-handle { display: none; }
+    #ls-save-btn { min-height: 46px; }
+    #ls-grand-btn { min-height: 42px; }
+    #ls-settings input, #ls-settings textarea, #ls-settings select { font-size: 16px; }
+}
+@media (max-width: 480px) {
+    #ls-window { width: auto; left: 4px; right: 4px; height: 91dvh; top: max(8px, 4dvh); bottom: auto; transform: none; }
+    .ls-status-row { align-items: center; }
+    .ls-status-value { font-size: 18px; }
+}
