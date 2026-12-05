@@ -82,3 +82,5 @@ https://github.com/TurnLambda/lite-summary
 ## 许可证
 
 MIT，见 [LICENSE](LICENSE)。
+
+> 补充说明：早期提交里的作者署名以及部分代码注释误写作 `MIO`。`MIO` 是开发时用的 AI 助手的名字，**与 GitHub 上任何同名用户无关**，也不代表贡献者；现在 LICENSE、`manifest.json` 和提交作者已统一更正为 `TurnLambda`。历史提交无法逐条改写，所以在这里注明一下。
