@@ -530,6 +530,8 @@ function createUI() {
                 <textarea id="ls-prompt" rows="4"></textarea>
                 <label>大总结提示词</label>
                 <textarea id="ls-grand-prompt" rows="6"></textarea>
+                <button class="ls-btn" id="ls-restore-defaults" type="button" style="width:100%;margin-top:4px;" title="恢复为默认提示词；会先尝试从 GitHub 拉取最新默认值，拉不到则用本插件内置的">♻️ 恢复默认提示词</button>
+                <div id="ls-defaults-hint" style="font-size:11px;color:#888;margin-top:2px;"></div>
                 <div style="font-size:12px;color:#aaa;margin-top:10px;margin-bottom:4px;border-top:1px solid #333;padding-top:8px;">🔌 API 配置（一般配置一次即可）</div>
                 <label>预设快捷切换</label>
                 <select id="ls-api-preset" style="width:100%;margin-bottom:4px;"></select>
@@ -668,12 +670,80 @@ function createUI() {
         loadSettingsToUI();
     });
     lsWindow.querySelector('#ls-save-settings').addEventListener('click', saveSettingsFromUI);
+    lsWindow.querySelector('#ls-restore-defaults').addEventListener('click', restoreDefaultPrompts);
     lsWindow.querySelector('#ls-fetch-models').addEventListener('click', fetchModels);
     lsWindow.querySelector('#ls-test-model').addEventListener('click', testModelConnection);
     // API 预设
     lsWindow.querySelector('#ls-api-preset').addEventListener('change', applyApiPreset);
     lsWindow.querySelector('#ls-api-preset-save').addEventListener('click', saveApiPreset);
     lsWindow.querySelector('#ls-api-preset-del').addEventListener('click', deleteApiPreset);
+}
+
+// [默认提示词] 优先从 GitHub 拉最新默认值，拉不到就用插件内置的
+const PROMPT_SOURCE_URLS = [
+    'https://cdn.jsdelivr.net/gh/TurnLambda/lite-summary@main/index.js',
+    'https://raw.githubusercontent.com/TurnLambda/lite-summary/main/index.js',
+    'https://gh-proxy.com/https://raw.githubusercontent.com/TurnLambda/lite-summary/main/index.js',
+];
+
+function parseDefaultsFromSource(code) {
+    const grab = (field) => {
+        const re = new RegExp('(?:^|\\n)\\s{4}' + field + ':\\s*`([\\s\\S]*?)`\\s*,\\n');
+        const m = code.match(re);
+        if (!m) return null;
+        return m[1].replace(/\\`/g, '`').replace(/\\\$\{/g, '${').replace(/\\\\/g, '\\');
+    };
+    const p = grab('prompt');
+    const g = grab('grandPrompt');
+    return (p && g) ? { prompt: p, grandPrompt: g } : null;
+}
+
+async function fetchLatestDefaults() {
+    for (const base of PROMPT_SOURCE_URLS) {
+        try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 6000);
+            const url = base + (base.includes('?') ? '&' : '?') + 't=' + Date.now();
+            const resp = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+            clearTimeout(timer);
+            if (!resp.ok) continue;
+            const parsed = parseDefaultsFromSource(await resp.text());
+            if (parsed) return parsed;
+        } catch (e) {
+            // 这个源不通，换下一个
+        }
+    }
+    return null;
+}
+
+async function restoreDefaultPrompts() {
+    const btn = lsWindow.querySelector('#ls-restore-defaults');
+    if (!confirm('两个提示词都会恢复成默认版本，现在框里的内容会被覆盖（想留的话先复制出来）。继续吗？')) return;
+    const btnText = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ 正在检查最新…'; }
+    const hint = lsWindow.querySelector('#ls-defaults-hint');
+    try {
+        const remote = await fetchLatestDefaults();
+        let target = { prompt: DEFAULT_SETTINGS.prompt, grandPrompt: DEFAULT_SETTINGS.grandPrompt };
+        let msg;
+        if (!remote) {
+            msg = '已恢复为插件内置默认（GitHub 拉不到）';
+        } else if (remote.prompt === DEFAULT_SETTINGS.prompt && remote.grandPrompt === DEFAULT_SETTINGS.grandPrompt) {
+            msg = '已恢复默认，和 GitHub 最新一致';
+        } else {
+            target = remote;
+            msg = '已换成 GitHub 上的最新默认提示词';
+        }
+        lsWindow.querySelector('#ls-prompt').value = target.prompt;
+        lsWindow.querySelector('#ls-grand-prompt').value = target.grandPrompt;
+        saveSettingsFromUI();
+        if (hint) hint.textContent = msg + ' · ' + new Date().toLocaleTimeString();
+        toastr.success(msg);
+    } catch (e) {
+        toastr.error('恢复默认失败：' + ((e && e.message) || e));
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = btnText; }
+    }
 }
 
 // [模型列表] 从 API 拉取模型（OpenAI 兼容 /models 接口）
