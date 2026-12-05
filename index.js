@@ -736,6 +736,13 @@ async function restoreDefaultPrompts() {
         }
         lsWindow.querySelector('#ls-prompt').value = target.prompt;
         lsWindow.querySelector('#ls-grand-prompt').value = target.grandPrompt;
+        // 填完把光标和滚动条送回开头，别让人只看到尾巴
+        ['#ls-prompt', '#ls-grand-prompt'].forEach((sel) => {
+            const box = lsWindow.querySelector(sel);
+            if (!box) return;
+            box.scrollTop = 0;
+            try { box.setSelectionRange(0, 0); } catch (e) {}
+        });
         saveSettingsFromUI();
         if (hint) hint.textContent = msg + ' · ' + new Date().toLocaleTimeString();
         toastr.success(msg);
