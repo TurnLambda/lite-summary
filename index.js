@@ -1,4 +1,4 @@
-// Lite Summary - 轻量化酒馆总结插件 v1.0 (MIO 开发)
+// Lite Summary - 轻量化酒馆总结插件 v1.0 (TurnLambda 开发)
 // 2026-09-29 Codex optimization: strict summary range, full lossless injection, safer roll/delete.
 // 功能：悬浮窗 + 一键总结 + 层数提醒 + 存档列表（Roll/删除）
 // 存档写入 chat_metadata.lite_summary（独立命名空间），并镜像到 variables.summaries 兼容旧宏。
@@ -1968,7 +1968,7 @@ async function callSummaryApi(chatText, prompt, isRoll, signal) {
                     temperature,
                     max_tokens: maxTokens,
                     stream: false,
-                    // [MIO 2026-10-26] DeepSeek 模型走 high 思考强度；其他 provider 不加，避免报错
+                    // [2026-10-26] DeepSeek 模型走 high 思考强度；其他 provider 不加，避免报错
                     ...(isDeepSeek ? { reasoning_effort: 'high' } : {}),
                 }),
                 signal: signal || undefined,
